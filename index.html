@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian Growth | Strategy that scales.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.5);
+            --accent: #534AB7;
+            --accent-glow: rgba(83, 74, 183, 0.5);
+            --text-light: #F8FAFC;
+            --text-muted: #94A3B8;
+            --max-width: 1100px;
+            --logo-navy: #0A0F1D;
+            --logo-purple: #534AB7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body {
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* Ambient Fluid Motion Background */
+        .bg-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.25;
+            mix-blend-mode: screen;
+            animation: floatOrb 25s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+
+        .orb-1 {
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            top: -20%;
+            right: -10%;
+            animation-duration: 22s;
+        }
+
+        .orb-2 {
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, #1E40AF 0%, transparent 70%);
+            bottom: -25%;
+            left: -15%;
+            animation-duration: 28s;
+            animation-delay: -7s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(8%, 12%) scale(1.15) rotate(180deg); }
+            100% { transform: translate(-5%, -8%) scale(0.9) rotate(360deg); }
+        }
+
+        /* Global Navigation Suite */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 100;
+            padding: 1.25rem 0;
+            transition: all 0.4s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 0.85rem 0;
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 2.5rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+            transition: transform 0.3s ease;
+        }
+
+        .brand-logo svg {
+            width: 38px;
+            height: 38px;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .brand-logo:hover svg {
+            transform: rotate(-5deg) scale(1.05);
+        }
+
+        /* Dynamic Route Menu Hooks */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.3s ease, transform 0.3s ease;
+            position: relative;
+            padding: 0.25rem 0;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-light);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav-link:hover::after, .nav-link.active::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* Mobile Menu Triggers */
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 110;
+        }
+
+        .mobile-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background-color: var(--text-light);
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        /* SPA State View Routing System */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page-view.active-view {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Motion Reveal Core Layouts */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px) scale(0.96);
+            transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .stagger-1 { transition-delay: 0.15s; }
+        .stagger-2 { transition-delay: 0.3s; }
+        .stagger-3 { transition-delay: 0.45s; }
+
+        .container {
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 2.5rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 1.15rem 2.8rem;
+            border-radius: 12px;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px);
+            background-color: #5E54CE;
+            box-shadow: 0 0 35px var(--accent-glow), 0 15px 45px rgba(83, 74, 183, 0.35);
+        }
+
+        /* ================= PAGE SECTION SPECIFIC STYLES ================= */
+        
+        /* [1. HOME PAGE VIEW] */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 12rem 2rem 4rem 2rem;
+        }
+
+        .scene-3d {
+            width: 140px;
+            height: 140px;
+            perspective: 800px;
+            margin-bottom: 3.5rem;
+            will-change: transform;
+        }
+
+        .object-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: infiniteRotate3d 14s infinite linear;
+        }
+
+        .face {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            top: 35px;
+            left: 35px;
+            background: linear-gradient(135deg, rgba(83, 74, 183, 0.2), rgba(15, 23, 42, 0.6));
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 0 25px rgba(83, 74, 183, 0.35), inset 0 0 15px rgba(83, 74, 183, 0.2);
+            backdrop-filter: blur(2px);
+        }
+
+        .face-1 { transform: rotateY(0deg) translateZ(40px) rotateX(45deg); }
+        .face-2 { transform: rotateY(90deg) translateZ(40px) rotateX(45deg); }
+        .face-3 { transform: rotateY(180deg) translateZ(40px) rotateX(45deg); }
+        .face-4 { transform: rotateY(270deg) translateZ(40px) rotateX(45deg); }
+        .face-5 { transform: rotateY(0deg) translateZ(40px) rotateX(-45deg); }
+        .face-6 { transform: rotateY(90deg) translateZ(40px) rotateX(-45deg); }
+        .face-7 { transform: rotateY(180deg) translateZ(40px) rotateX(-45deg); }
+        .face-8 { transform: rotateY(270deg) translateZ(40px) rotateX(-45deg); }
+
+        @keyframes infiniteRotate3d {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #FFFFFF 30%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+            color: var(--text-muted);
+            max-width: 650px;
+            margin-bottom: 3.5rem;
+            font-weight: 400;
+        }
+
+        .coming-soon {
+            padding: 4rem 0 10rem 0;
+            text-align: center;
+        }
+
+        .banner-content {
+            max-width: 850px;
+            margin: 0 auto;
+            border: 1px solid rgba(83, 74, 183, 0.3);
+            padding: 6rem 3rem;
+            border-radius: 32px;
+            background: radial-gradient(circle at top center, rgba(83, 74, 183, 0.2), transparent 75%), rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .banner-content h2 {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .banner-content p {
+            color: var(--text-muted);
+            font-size: 1.35rem;
+            margin-bottom: 3.5rem;
+        }
+
+        /* [2. SERVICES VIEW] */
+        .page-header {
+            padding: 12rem 0 3rem 0;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #FFF 30%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .services-grid-section {
+            padding: 2rem 0 10rem 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+            perspective: 1200px;
+        }
+
+        .card-wrapper {
+            perspective: 1000px;
+            height: 100%;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 4.5rem 3rem;
+            border-radius: 24px;
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+            will-change: transform;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            border-color: rgba(83, 74, 183, 0.6);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(83, 74, 183, 0.15);
+        }
+
+        .card-icon {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1.5rem;
+            display: block;
+            transform: translateZ(30px);
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.02em;
+            transform: translateZ(45px);
+            color: #FFFFFF;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            transform: translateZ(25px);
+        }
+
+        /* [3. ABOUT VIEW] */
+        .content-section {
+            padding: 2rem 0 4rem 0;
+        }
+
+        .about-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .about-text p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-visual {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 5rem 3rem;
+            border-radius: 32px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .stat-box h3 {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box p {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* Bio Profile Card Styling */
+        .bio-section {
+            padding: 0 0 10rem 0;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 3.5rem;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .profile-card:hover {
+            border-color: rgba(83, 74, 183, 0.5);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 40px rgba(83, 74, 183, 0.1);
+        }
+
+        .profile-info {
+            width: 100%;
+        }
+
+        .profile-info h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, #FFFFFF 60%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-tagline {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.2rem;
+        }
+
+        .profile-desc {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* [4. CONTACT VIEW] */
+        .contact-section {
+            padding: 2rem 0 10rem 0;
+            text-align: center;
+        }
+
+        .contact-box {
+            max-width: 650px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(83, 74, 183, 0.25);
+            padding: 5rem 3rem;
+            border-radius: 32px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .contact-box p {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Footer System */
+        footer {
+            padding: 5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            font-size: 1rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 2;
+        }
+
+        footer .footer-links {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        footer a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s ease;
+            font-weight: 500;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        footer a:hover {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Configuration Grid System */
+        @media (max-width: 968px) {
+            .mobile-toggle {
+                display: block;
+            }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                max-width: 400px;
+                height: 100vh;
+                background: rgba(15, 23, 42, 0.95);
+                backdrop-filter: blur(30px);
+                -webkit-backdrop-filter: blur(30px);
+                flex-direction: column;
+                justify-content: center;
+                gap: 3rem;
+                transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                border-left: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .nav-menu.open {
+                right: 0;
+            }
+            .mobile-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .mobile-toggle.open span:nth-child(2) { opacity: 0; }
+            .mobile-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+            
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .about-layout {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .profile-card {
+                padding: 3rem 2rem;
+            }
+            .card {
+                padding: 4rem 2.5rem;
+            }
+            .hero {
+                padding-top: 10rem;
+            }
+            .banner-content, .contact-box {
+                padding: 4.5rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a data-target="home" class="brand-logo" style="cursor: pointer;">
+                <svg viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M30 15H75L52.5 45L30 15ZM30 15V85H60V70H42.5V31.5L62 57.5L71.5 45L48.5 15H30ZM42.5 70H60V85H30V15H42.5V70Z" fill="white" style="mix-blend-mode: overlay; opacity: 0.15;"/>
+                    <path d="M12 25H44V81H60V64H36V41L54 65L73.5 40L44 25H12V81H25V39H12" fill="#0A0F1D"/>
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 25H44L56 41L35 69L12 38V25ZM24.5 42V68H36.5V49.5L24.5 42Z" fill="var(--logo-navy)"/>
+                    <path d="M12 25H44V81H25V42H24.5V68H12V25Z" fill="var(--logo-navy)"/>
+                    <path d="M12 25L35.5 56.5L44 45L27 25H12Z" fill="var(--logo-navy)"/>
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M66.5 20.5L92 54.5V81H79V46L60.5 71.5L49 56.5L66.5 20.5ZM92 31V81H105V31L92 31ZM105 81H79V64H92V46L105 31V81Z" fill="var(--logo-purple)"/>
+                    <path d="M49 56.5L61.5 73L79 48.5V36L66.5 20.5L49 56.5Z" fill="#433A9F"/>
+                </svg>
+                <span>MERIDIAN GROWTH</span>
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a data-target="home" class="nav-link active">Home</a></li>
+                    <li><a data-target="services" class="nav-link">Services</a></li>
+                    <li><a data-target="about" class="nav-link">About</a></li>
+                    <li><a data-target="contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+            <button class="mobile-toggle" aria-label="Toggle Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        
+        <div id="home" class="page-view active-view">
+            <section class="hero">
+                <div class="container">
+                    <div class="scene-3d reveal stagger-1">
+                        <div class="object-3d">
+                            <div class="face face-1"></div>
+                            <div class="face face-2"></div>
+                            <div class="face face-3"></div>
+                            <div class="face face-4"></div>
+                            <div class="face face-5"></div>
+                            <div class="face face-6"></div>
+                            <div class="face face-7"></div>
+                            <div class="face face-8"></div>
+                        </div>
+                    </div>
+                    <h1 class="reveal stagger-2">Strategy that scales.</h1>
+                    <p class="reveal stagger-3">We help founders grow with clarity and speed.</p>
+                    <div class="reveal stagger-3" style="margin-top: 1rem;">
+                        <a data-target="services" class="cta-btn">Explore What We Do</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="coming-soon">
+                <div class="container">
+                    <div class="banner-content reveal">
+                        <h2>Full digital framework rolling out.</h2>
+                        <p>We build structural systems tailored for enterprise growth.</p>
+                        <a data-target="contact" class="cta-btn">Initiate Briefing</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="services" class="page-view">
+            <div class="container">
+                <section class="page-header reveal">
+                    <h1>Our Core Capabilities</h1>
+                    <p>Systemic solutions architected precisely to uncover hidden levers and eliminate operational friction.</p>
+                </section>
+
+                <section class="services-grid-section">
+                    <div class="grid">
+                        <div class="card-wrapper reveal stagger-1">
+                            <div class="card">
+                                <span class="card-icon">Diagnose</span>
+                                <h3>Identify Friction</h3>
+                                <p>We perform systematic friction evaluations across existing funnels to identify hidden constraints stalling performance metrics.</p>
+                            </div>
+                        </div>
+                        <div class="card-wrapper reveal stagger-2">
+                            <div class="card">
+                                <span class="card-icon">Design</span>
+                                <h3>Architect Solutions</h3>
+                                <p>We construct structural, robust operational roadmaps that configure growth funnels for long-term scalability.</p>
+                            </div>
+                        </div>
+                        <div class="card-wrapper reveal stagger-3">
+                            <div class="card">
+                                <span class="card-icon">Deliver</span>
+                                <h3>Execute Blueprint</h3>
+                                <p>We work in tandem with your foundational teams to smoothly implement strategy models with absolute precision.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="about" class="page-view">
+            <div class="container">
+                <section class="page-header reveal">
+                    <h1>Our DNA</h1>
+                </section>
+
+                <section class="content-section reveal">
+                    <div class="about-layout">
+                        <div class="about-text">
+                            <h2>We engineer operational clarity.</h2>
+                            <p>We work exclusively with progressive operators and corporate teams to dissect underlying growth constraints. Our practice strips away abstract theory, replacing it with measurable blueprints optimized entirely for scale velocity.</p>
+                            <p>From initial diagnostic evaluation stages straight down to seamless team-wide execution, our focus remains rigidly locked on performance precision.</p>
+                        </div>
+                        <div class="about-visual">
+                            <div class="stat-box">
+                                <h3>100%</h3>
+                                <p>Data-Driven Engineering</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bio-section reveal">
+                    <div class="profile-card">
+                        <div class="profile-info">
+                            <h2>Arsh Tiwari</h2>
+                            <p class="profile-tagline">Student & Emerging Thinker • Noida</p>
+                            <p class="profile-desc">A 12-year-old student based in Noida. Merging focused academic dedication with logical structural thinking, exploring how systematic, scalable frameworks shape modern digital and operational horizons.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="contact" class="page-view">
+            <div class="container">
+                <section class="page-header reveal">
+                    <h1>Initiate Consultation</h1>
+                </section>
+
+                <section class="contact-section reveal">
+                    <div class="contact-box">
+                        <p>Direct communication routing is established below. Let's map your operational scaling parameters.</p>
+                        <a href="https://t.me/+919971612252" class="cta-btn" target="_blank">Connect via Telegram</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a data-target="home">Home</a>
+                <a data-target="services">Services</a>
+                <a data-target="about">About</a>
+                <a data-target="contact">Contact</a>
+            </div>
+            <p>&copy; 2026 Meridian Growth. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Navbar Scroll Dynamics Lookups
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }, { passive: true });
+
+            // 2. Mobile Nav Toggle Drawer System
+            const toggleBtn = document.querySelector('.mobile-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+            
+            function closeMobileMenu() {
+                toggleBtn.classList.remove('open');
+                navMenu.classList.remove('open');
+            }
+
+            toggleBtn.addEventListener('click', () => {
+                toggleBtn.classList.toggle('open');
+                navMenu.classList.toggle('open');
+            });
+
+            // 3. Immersive Scroll Reveal Engine
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+
+            revealElements.forEach(element => revealObserver.observe(element));
+
+            // 4. Central SPA Route State Controller Engine
+            const views = document.querySelectorAll('.page-view');
+            const navLinks = document.querySelectorAll('[data-target]');
+
+            function routeView(targetId) {
+                if (!targetId) return;
+
+                // Close mobile drawers instantly
+                closeMobileMenu();
+
+                // View Routing Cross-fade Lifecycle Toggle
+                views.forEach(view => {
+                    if (view.id === targetId) {
+                        view.classList.add('active-view');
+                        // Force refresh element visibility intersection cycles inside the routed frame
+                        const innerReveals = view.querySelectorAll('.reveal');
+                        innerReveals.forEach(el => {
+                            // Slight timeout triggers seamless smooth entries
+                            setTimeout(() => el.classList.add('active'), 50);
+                        });
+                    } else {
+                        view.classList.remove('active-view');
+                    }
+                });
+
+                // Update Highlight Tracking States globally across Header + Footer arrays
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-target') === targetId && link.classList.contains('nav-link')) {
+                        link.classList.add('active');
+                    } else if (link.classList.contains('nav-link')) {
+                        link.classList.remove('active');
+                    }
+                });
+
+                // Instantly snap viewer perspective layout to viewport crown apex
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+
+            // Click Event Listeners Router Hook setup
+            document.body.addEventListener('click', (e) => {
+                const targetLink = e.target.closest('[data-target]');
+                if (targetLink) {
+                    e.preventDefault();
+                    const targetId = targetLink.getAttribute('data-target');
+                    routeView(targetId);
+                }
+            });
+
+            // 5. 3D Card Interactive Tilting Matrix Mechanics
+            const cards = document.querySelectorAll('.card');
+            if (!('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+                cards.forEach(card => {
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const xNorm = ((e.clientX - rect.left) / rect.width) - 0.5;
+                        const yNorm = ((e.clientY - rect.top) / rect.height) - 0.5;
+                        
+                        const rotateX = (-yNorm * 20).toFixed(2);
+                        const rotateY = (xNorm * 20).toFixed(2);
+                        
+                        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                    });
+                    
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                        card.style.transition = "transform 0.5s ease";
+                    });
+
+                    card.addEventListener('mouseenter', () => {
+                        card.style.transition = "transform 0.1s ease-out, border-color 0.4s ease, box-shadow 0.4s ease";
+                    });
+                });
+            }
+
+            // 6. 3D Diamond Hero Translation Engine
+            const scene3D = document.querySelector('.scene-3d');
+            window.addEventListener('scroll', () => {
+                if (scene3D && document.getElementById('home').classList.contains('active-view')) {
+                    const scrollValue = window.scrollY;
+                    scene3D.style.transform = `translateY(${scrollValue * 0.12}px) rotate(${scrollValue * 0.03}deg)`;
+                }
+            }, { passive: true });
+        });
+    </script>
+</body>
+</html>
